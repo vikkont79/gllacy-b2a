@@ -1,11 +1,11 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
+import { toast } from 'sonner'
 
 import { formatPrice } from '@/shared/lib/formatPrice'
-import { Button, IconButton } from '@/shared/ui'
+import { IconButton, Link } from '@/shared/ui'
 
 import {
   CART_MAX_KG,
@@ -19,31 +19,107 @@ import styles from './CartLine.module.css'
 interface CartLineProps {
   readonly item: CartItem
   readonly pending: boolean
-  readonly onQuantityChange: (productId: number, quantity: number) => void
-  readonly onRemove: (productId: number) => void
+  readonly removeModalId: string
+  readonly onQuantityChange: (productId: number, quantity: number) => Promise<boolean>
+  readonly onRemoveIntent: (item: CartItem) => void
 }
 
-const CartLine = ({ item, pending, onQuantityChange, onRemove }: CartLineProps) => {
+const CartLine = ({
+  item,
+  pending,
+  removeModalId,
+  onQuantityChange,
+  onRemoveIntent,
+}: CartLineProps) => {
+  const inputId = useId()
+  const isCommittingRef = useRef(false)
+  const lastInvalidToastDraftRef = useRef<string | null>(null)
+
   const [draft, setDraft] = useState(String(item.quantity))
   const [prevQuantity, setPrevQuantity] = useState(item.quantity)
+  const [isInvalid, setIsInvalid] = useState(false)
 
   if (item.quantity !== prevQuantity) {
     setPrevQuantity(item.quantity)
     setDraft(String(item.quantity))
+    setIsInvalid(false)
   }
 
+  const isDisabled = pending || !item.isAvailable
+  const trimmedDraft = draft.trim()
+  const parsedDraft = parseQuantityInput(draft)
+  const hasValidDraft = parsedDraft !== null
+  const stepBase = hasValidDraft ? parsedDraft : item.quantity
   const lineTotal = calculateLineTotal(item)
-  const quantityDisabled = pending || !item.isAvailable
 
-  const commitDraft = () => {
-    const next = parseQuantityInput(draft)
+  const resetDraft = () => {
+    setDraft(String(item.quantity))
+    setIsInvalid(false)
+    lastInvalidToastDraftRef.current = null
+  }
 
-    if (next === null || next === item.quantity) {
-      setDraft(String(item.quantity))
+  const showInvalidInput = (rawDraft: string) => {
+    setIsInvalid(true)
+
+    if (lastInvalidToastDraftRef.current === rawDraft) return
+
+    lastInvalidToastDraftRef.current = rawDraft
+    toast.error(
+      `Введите количество от ${CART_MIN_KG} до ${CART_MAX_KG} кг`,
+    )
+  }
+
+  const commit = async (next: number) => {
+    const quantity = Math.min(CART_MAX_KG, Math.max(CART_MIN_KG, next))
+
+    if (!item.isAvailable) {
+      resetDraft()
       return
     }
 
-    onQuantityChange(item.productId, next)
+    if (isCommittingRef.current || pending) return
+
+    if (quantity === item.quantity) {
+      resetDraft()
+      return
+    }
+
+    setDraft(String(quantity))
+    setIsInvalid(false)
+    lastInvalidToastDraftRef.current = null
+    isCommittingRef.current = true
+
+    let accepted = false
+
+    try {
+      accepted = await onQuantityChange(item.productId, quantity)
+    } catch {
+      accepted = false
+    } finally {
+      isCommittingRef.current = false
+    }
+
+    if (!accepted) {
+      resetDraft()
+    }
+  }
+
+  const commitDraft = async () => {
+    if (!item.isAvailable) {
+      resetDraft()
+      return
+    }
+
+    if (isCommittingRef.current || pending) return
+
+    const parsed = parseQuantityInput(draft)
+
+    if (parsed === null) {
+      showInvalidInput(trimmedDraft)
+      return
+    }
+
+    await commit(parsed)
   }
 
   return (
@@ -65,47 +141,68 @@ const CartLine = ({ item, pending, onQuantityChange, onRemove }: CartLineProps) 
       </div>
 
       <div className={styles.controls}>
-        <div className={styles.stepper}>
-          <Button
+        <div className={styles.counter}>
+          <label htmlFor={inputId} className="visually-hidden">
+            Килограммы: {item.name}
+          </label>
+
+          <IconButton
+            icon="minus"
             variant="transparent"
             size="small"
-            aria-label={`Уменьшить количество: ${item.name}`}
-            disabled={quantityDisabled || item.quantity <= CART_MIN_KG}
-            onClick={() => onQuantityChange(item.productId, item.quantity - 1)}
-          >
-            -
-          </Button>
+            iconSize={16}
+            iconLabel={`Уменьшить: ${item.name}`}
+            disabled={isDisabled || stepBase <= CART_MIN_KG}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              setIsInvalid(false)
+              lastInvalidToastDraftRef.current = null
+              void commit(stepBase - 1)
+            }}
+          />
 
           <input
-            className={styles.quantity}
+            id={inputId}
+            className={`${styles.input} ${isInvalid ? styles.inputError : ''}`.trim()}
             inputMode="numeric"
-            aria-label={`Килограммы: ${item.name}`}
+            aria-invalid={isInvalid}
             value={draft}
-            disabled={quantityDisabled}
-            onChange={(event) => setDraft(event.target.value)}
-            onBlur={commitDraft}
+            disabled={isDisabled}
+            onChange={(event) => {
+              setDraft(event.target.value)
+              setIsInvalid(false)
+              lastInvalidToastDraftRef.current = null
+            }}
+            onBlur={() => {
+              void commitDraft()
+            }}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
                 event.preventDefault()
-                commitDraft()
+                void commitDraft()
               }
 
               if (event.key === 'Escape') {
                 event.preventDefault()
-                setDraft(String(item.quantity))
+                resetDraft()
               }
             }}
           />
 
-          <Button
+          <IconButton
+            icon="plus"
             variant="transparent"
             size="small"
-            aria-label={`Увеличить количество: ${item.name}`}
-            disabled={quantityDisabled || item.quantity >= CART_MAX_KG}
-            onClick={() => onQuantityChange(item.productId, item.quantity + 1)}
-          >
-            +
-          </Button>
+            iconSize={16}
+            iconLabel={`Увеличить: ${item.name}`}
+            disabled={isDisabled || stepBase >= CART_MAX_KG}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              setIsInvalid(false)
+              lastInvalidToastDraftRef.current = null
+              void commit(stepBase + 1)
+            }}
+          />
         </div>
 
         <p className={styles.lineTotal}>{formatPrice(lineTotal)}</p>
@@ -116,7 +213,9 @@ const CartLine = ({ item, pending, onQuantityChange, onRemove }: CartLineProps) 
           iconSize={16}
           iconLabel={`Удалить ${item.name} из корзины`}
           disabled={pending}
-          onClick={() => onRemove(item.productId)}
+          onMouseDown={(event) => event.preventDefault()}
+          popoverTarget={removeModalId}
+          onClick={() => onRemoveIntent(item)}
         />
       </div>
     </li>

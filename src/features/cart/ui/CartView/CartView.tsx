@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
@@ -20,13 +20,14 @@ interface CartViewProps {
 }
 
 const CLEAR_CART_MODAL_ID = 'clear-cart-modal'
+const REMOVE_CART_ITEM_MODAL_ID = 'remove-cart-item-modal'
 
 const CartView = ({ cart }: CartViewProps) => {
   const router = useRouter()
   const [items, setItems] = useState(cart.items)
   const [serverItems, setServerItems] = useState(cart.items)
   const [pendingId, setPendingId] = useState<number | 'clear' | null>(null)
-  const [isPending, startTransition] = useTransition()
+  const [itemToRemove, setItemToRemove] = useState<CartSnapshot['items'][number] | null>(null)
 
   if (cart.items !== serverItems) {
     setServerItems(cart.items)
@@ -34,63 +35,81 @@ const CartView = ({ cart }: CartViewProps) => {
   }
 
   const total = calculateCartTotal(items)
-  const busy = isPending || pendingId !== null
+  const busy = pendingId !== null
 
-  const runMutation = (id: number | 'clear', action: () => Promise<void>) => {
-    startTransition(() => {
-      setPendingId(id)
-      void action().finally(() => setPendingId(null))
-    })
+  const runMutation = async (
+    id: number | 'clear',
+    action: () => Promise<boolean>,
+  ): Promise<boolean> => {
+    setPendingId(id)
+
+    try {
+      return await action()
+    } catch (error) {
+      console.error('Ошибка мутации корзины', error)
+      toast.error('Не удалось обновить корзину')
+      return false
+    } finally {
+      setPendingId(null)
+    }
   }
 
-  const handleQuantityChange = (productId: number, quantity: number) => {
+  const handleQuantityChange = (productId: number, quantity: number) =>
     runMutation(productId, async () => {
       const result = await setCartQuantity(productId, quantity)
 
       if (!result.success) {
         toast.error(result.error)
-        return
+        return false
       }
 
       setItems((current) =>
         current.map((item) =>
-          item.productId === productId ? { ...item, quantity } : item,
+          item.productId === productId
+            ? { ...item, quantity: result.quantity }
+            : item,
         ),
       )
       notifyCartChanged(result.count)
       router.refresh()
+      return true
     })
-  }
 
   const handleRemove = (productId: number) => {
-    runMutation(productId, async () => {
+    void runMutation(productId, async () => {
       const result = await removeFromCart(productId)
 
       if (!result.success) {
         toast.error(result.error)
-        return
+        return false
       }
 
       setItems((current) =>
         current.filter((item) => item.productId !== productId),
       )
+      setItemToRemove((current) =>
+        current?.productId === productId ? null : current,
+      )
       notifyCartChanged(result.count)
       router.refresh()
+      return true
     })
   }
 
   const handleClear = () => {
-    runMutation('clear', async () => {
+    void runMutation('clear', async () => {
       const result = await clearCart()
 
       if (!result.success) {
         toast.error(result.error)
-        return
+        return false
       }
 
       setItems([])
+      setItemToRemove(null)
       notifyCartChanged(0)
       router.refresh()
+      return true
     })
   }
 
@@ -111,6 +130,7 @@ const CartView = ({ cart }: CartViewProps) => {
           variant="transparent"
           popoverTarget={CLEAR_CART_MODAL_ID}
           disabled={busy}
+          onMouseDown={(event) => event.preventDefault()}
         >
           Очистить корзину
         </Button>
@@ -122,8 +142,9 @@ const CartView = ({ cart }: CartViewProps) => {
             key={item.productId}
             item={item}
             pending={busy}
+            removeModalId={REMOVE_CART_ITEM_MODAL_ID}
             onQuantityChange={handleQuantityChange}
-            onRemove={handleRemove}
+            onRemoveIntent={setItemToRemove}
           />
         ))}
       </ul>
@@ -141,6 +162,23 @@ const CartView = ({ cart }: CartViewProps) => {
         confirmLabel="Очистить"
         pending={pendingId === 'clear'}
         onConfirm={handleClear}
+      />
+
+      <ConfirmModal
+        id={REMOVE_CART_ITEM_MODAL_ID}
+        title="Удалить товар?"
+        message={
+          itemToRemove
+            ? `Удалить ${itemToRemove.name} из корзины?`
+            : 'Удалить товар из корзины?'
+        }
+        confirmLabel="Удалить"
+        pending={pendingId === itemToRemove?.productId}
+        onConfirm={() => {
+          if (itemToRemove) {
+            handleRemove(itemToRemove.productId)
+          }
+        }}
       />
     </section>
   )

@@ -47,17 +47,30 @@
   align-items: center;
 }
 
-.stepper {
+.counter {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-.quantity {
+.input {
   width: 72px;
   padding: 8px;
   text-align: center;
   font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--extra-light, #e5e5e5);
+  border-radius: 8px;
+}
+
+.input:disabled {
+  opacity: 0.5;
+}
+
+.inputError {
+  border-color: var(--color-error);
+  color: var(--color-error);
 }
 
 @media (width >= 768px) {

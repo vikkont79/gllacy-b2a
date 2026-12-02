@@ -10,6 +10,7 @@ export interface BasePressableProps {
   popoverTargetAction?: 'toggle' | 'show' | 'hide'
   commandfor?: string
   command?: 'show-modal' | 'close'
+  onMouseDown?: React.MouseEventHandler<HTMLElement>
 }
 
 /* Базовые пропсы для инпутов/форм */

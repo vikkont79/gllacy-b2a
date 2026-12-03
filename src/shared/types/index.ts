@@ -5,11 +5,14 @@ export interface BasePressableProps {
   /** Дополнительные CSS-классы */
   className?: string
   disabled?: boolean
-  // Добавляем popover-атрибуты
-  popoverTarget?: string
-  popoverTargetAction?: 'toggle' | 'show' | 'hide'
+  // Инвокер-команды (Invoker Commands API)
   commandfor?: string
-  command?: 'show-modal' | 'close'
+  command?:
+    | 'show-modal'
+    | 'close'
+    | 'show-popover'
+    | 'hide-popover'
+    | 'toggle-popover'
   onMouseDown?: React.MouseEventHandler<HTMLElement>
 }
 

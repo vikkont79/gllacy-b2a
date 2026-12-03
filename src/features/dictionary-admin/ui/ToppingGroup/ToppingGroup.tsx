@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
 import type { ProductTopping } from '@/entities/product/types'
+import { closeModal } from '@/shared/lib/modal'
 import { Button, ConfirmModal, IconButton, InlineInput } from '@/shared/ui'
 
 import { createTopping } from '../../api/createTopping'
@@ -92,6 +93,7 @@ const ToppingGroup = ({ group, usage }: ToppingGroupProps) => {
       }
 
       toast.success('Наполнитель удалён')
+      closeModal(deleteModalId)
       setToppingToDelete(null)
       router.refresh()
     })
@@ -114,7 +116,8 @@ const ToppingGroup = ({ group, usage }: ToppingGroupProps) => {
               size="small"
               iconSize={12}
               iconLabel={`Удалить ${topping.name} для типа «${group.label}»`}
-              popoverTarget={deleteModalId}
+              commandfor={deleteModalId}
+              command="show-modal"
               disabled={isPending}
               onClick={() => setToppingToDelete(topping)}
             />

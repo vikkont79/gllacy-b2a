@@ -28,8 +28,6 @@ const Button = ({
   type = 'button',
   onClick,
   href,
-  popoverTarget,
-  popoverTargetAction,
   ...props
 }: ButtonProps) => {
   return href ? (
@@ -45,8 +43,6 @@ const Button = ({
       className={`${styles.button} ${styles[variant]} ${styles[size]} ${className || ''}`.trim()}
       type={type}
       onClick={onClick}
-      popoverTarget={popoverTarget}
-      popoverTargetAction={popoverTargetAction}
       {...props}
     >
       {children}

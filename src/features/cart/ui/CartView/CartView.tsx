@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
 import { formatPrice } from '@/shared/lib/formatPrice'
+import { closeModal } from '@/shared/lib/modal'
 import { Button, ConfirmModal } from '@/shared/ui'
 
 import { clearCart } from '../../api/clearCart'
@@ -90,6 +91,7 @@ const CartView = ({ cart }: CartViewProps) => {
       setItemToRemove((current) =>
         current?.productId === productId ? null : current,
       )
+      closeModal(REMOVE_CART_ITEM_MODAL_ID)
       notifyCartChanged(result.count)
       router.refresh()
       return true
@@ -128,7 +130,8 @@ const CartView = ({ cart }: CartViewProps) => {
         <p className={styles.count}>Позиций: {items.length}</p>
         <Button
           variant="transparent"
-          popoverTarget={CLEAR_CART_MODAL_ID}
+          commandfor={CLEAR_CART_MODAL_ID}
+          command="show-modal"
           disabled={busy}
           onMouseDown={(event) => event.preventDefault()}
         >

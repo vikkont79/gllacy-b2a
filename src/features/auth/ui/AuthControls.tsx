@@ -80,8 +80,8 @@ const AuthControls = ({ className = '' }: AuthControlsProps) => {
             <Button
               className={styles.signOut}
               variant="transparent"
-              popoverTarget={LOGOUT_CONFIRM_ID}
-              popoverTargetAction="show"
+              commandfor={LOGOUT_CONFIRM_ID}
+              command="show-modal"
             >
               Выйти
             </Button>
@@ -92,8 +92,8 @@ const AuthControls = ({ className = '' }: AuthControlsProps) => {
             variant="transparent"
             icon="login"
             iconSize={16}
-            popoverTarget={AUTH_LOGIN_MODAL_ID}
-            popoverTargetAction="show"
+            commandfor={AUTH_LOGIN_MODAL_ID}
+            command="show-popover"
           >
             Вход
           </IconButton>

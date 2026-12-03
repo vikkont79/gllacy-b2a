@@ -214,7 +214,8 @@ const CartLine = ({
           iconLabel={`Удалить ${item.name} из корзины`}
           disabled={pending}
           onMouseDown={(event) => event.preventDefault()}
-          popoverTarget={removeModalId}
+          commandfor={removeModalId}
+          command="show-modal"
           onClick={() => onRemoveIntent(item)}
         />
       </div>

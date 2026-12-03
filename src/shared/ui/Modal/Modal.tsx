@@ -1,29 +1,41 @@
 import styles from './Modal.module.css'
 
 interface ModalProps {
-  /** id поповера: на него ссылается кнопка через popoverTarget */
+  /** id элемента: на него ссылаются инвокеры через commandfor */
   id: string
   /** id элемента с заголовком, для aria-labelledby */
   labelledBy?: string
+  /**
+   * Немодальный режим: добавляет popover="auto" (light-dismiss). По умолчанию
+   * окно модальное — открывается инвокером и блокирует страницу.
+   */
+  popover?: boolean
   className?: string
   children: React.ReactNode
 }
 
 /**
- * Только логика рендера нативного поповера: открытие, закрытие и клик мимо
- * делает сам браузер через popoverTarget на кнопке. Логики и состояния внутри
- * нет, поэтому компонент рендерится и с сервера, и с клиента.
+ * Нативный <dialog>. В модальном режиме открывается инвокером
+ * (commandfor + command="show-modal") и блокирует страницу. В режиме popover
+ * добавляется popover="auto" — немодальный диалог с light-dismiss.
+ * Состояния внутри нет, поэтому рендерится и с сервера, и с клиента.
  */
-const Modal = ({ id, labelledBy, className = '', children }: ModalProps) => {
+const Modal = ({
+  id,
+  labelledBy,
+  popover = false,
+  className = '',
+  children,
+}: ModalProps) => {
   return (
-    <div
+    <dialog
       id={id}
-      popover="auto"
+      popover={popover ? 'auto' : undefined}
       aria-labelledby={labelledBy}
       className={`${styles.modal} ${className}`.trim()}
     >
       {children}
-    </div>
+    </dialog>
   )
 }
 

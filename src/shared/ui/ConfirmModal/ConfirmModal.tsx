@@ -3,7 +3,7 @@ import { Modal } from '../Modal/Modal'
 import styles from './ConfirmModal.module.css'
 
 interface ConfirmModalProps {
-  /** id поповера: на него ссылаются кнопки через popoverTarget */
+  /** id диалога: на него ссылаются кнопки через commandfor */
   id: string
   title: string
   message: string
@@ -35,8 +35,8 @@ const ConfirmModal = ({
         <Button
           className={styles.cancel}
           variant="transparent"
-          popoverTarget={id}
-          popoverTargetAction="hide"
+          commandfor={id}
+          command="close"
           disabled={pending}
         >
           {cancelLabel}
@@ -44,8 +44,6 @@ const ConfirmModal = ({
         <Button
           className={styles.confirm}
           variant="secondary"
-          popoverTarget={id}
-          popoverTargetAction="hide"
           disabled={pending}
           onClick={onConfirm}
         >

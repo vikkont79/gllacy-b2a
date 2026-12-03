@@ -131,12 +131,14 @@ const LoginModal = () => {
     <Modal
       id={AUTH_LOGIN_MODAL_ID}
       labelledBy={`${AUTH_LOGIN_MODAL_ID}-title`}
+      popover
+      className={styles.loginModal}
     >
       <Button
         className={styles.close}
         variant="transparent"
-        popoverTarget={AUTH_LOGIN_MODAL_ID}
-        popoverTargetAction="hide"
+        commandfor={AUTH_LOGIN_MODAL_ID}
+        command="hide-popover"
         aria-label="Закрыть"
       >
         ✕

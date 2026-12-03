@@ -44,7 +44,8 @@ Turso (libSQL) + Drizzle ORM · Better Auth · zod · pnpm
 ## Документация
 
 - `docs/roadmap.md` — цели, принципы, вертикали
-- `docs/decisions.md` — почему выбрано именно так
+- `docs/spec.md` — целевое поведение и контракты текущей вертикали
+- `docs/decisions.md` — решения: выборы, trade-offs, отклонения от spec
 - `AGENTS.md` — правила разработки и структура проекта
 
 ## Деплой

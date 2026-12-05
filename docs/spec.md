@@ -63,7 +63,11 @@
 
 ### Задел под ЮKassa (v5, решение принято сейчас)
 
-- В `orders` предусмотреть nullable поля для платежа: `payment_id`, `payment_provider`, `payment_status`, `paid_at`. Точные имена/типизация уточняются при реализации v5, но наличие связи “заказ ↔ платёж” фиксируется сейчас.
+- В `orders` предусмотреть nullable поля для платежа (контракт зафиксирован сейчас, реализация — v5):
+  - `payment_id`: `text`, nullable — id платежа ЮKassa.
+  - `payment_provider`: `text`, nullable, CHECK `payment_provider is null or payment_provider in ('yookassa')`.
+  - `payment_status`: `text`, nullable, CHECK `payment_status is null or payment_status in ('pending', 'waiting_for_capture', 'succeeded', 'canceled')` — сырой статус ЮKassa.
+  - `paid_at`: `timestamp`, nullable.
 - Создание платежа в v5: Server Action на сервере, `POST https://api.yookassa.ru/v3/payments`, `Idempotence-Key` — отдельный ключ платежа (не путать с `orders.idempotency_key` создания заказа), `capture: true`, `confirmation.type = redirect`, `return_url` ведёт на flow заказа.
 - Истина статуса — webhook + проверка объекта через GET API; клиентский редирект не подтверждает оплату.
 - Webhook v5: как минимум `payment.succeeded` и `payment.canceled`; `payment.waiting_for_capture` учитывать в маппинге, но при `capture:true` штатно не ждать. Обработчик идемпотентен.

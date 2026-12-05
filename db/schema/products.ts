@@ -43,7 +43,10 @@ export const products = sqliteTable('products', {
   isAvailable: integer('isAvailable', { mode: 'boolean' }).notNull().default(true),
   isNew: integer('isNew', { mode: 'boolean' }).notNull().default(false),
   createdAt: integer('createdAt', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-  updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  updatedAt: integer('updatedAt', { mode: 'timestamp' })
+    .notNull()
+    .default(sql`(unixepoch())`)
+    .$onUpdate(() => new Date()),
 })
 
 export const productToppings = sqliteTable(

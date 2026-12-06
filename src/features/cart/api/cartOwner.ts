@@ -9,11 +9,11 @@ import { clearGuestId, ensureGuestId, readGuestId } from './guestId'
 import { mergeGuestCart } from './mergeGuestCart'
 
 export type CartOwner =
-  | { type: 'user'; key: string }
-  | { type: 'guest'; key: string | null }
+  | { type: 'user'; key: string; userId: string; guestId: string | null; mergedGuestId: string | null }
+  | { type: 'guest'; key: string | null; guestId: string | null; mergedGuestId: null }
 
 interface ResolveCartOwnerOptions {
-  /** Создать гостевую cookie, если её ещё нет (только для добавления). */
+  /** Создавать гостевую cookie, если её ещё нет (только для добавления). */
   createGuest?: boolean
   /** Стереть cookie гостя после мерджа (только из Server Action). */
   clearMergedCookie?: boolean
@@ -22,14 +22,14 @@ interface ResolveCartOwnerOptions {
 const getSession = async () => auth.api.getSession({ headers: await headers() })
 
 /*
- * Владелец корзины. userId берём только из сессии, guestId — только из cookie:
- * клиент ничего не присылает, поэтому подменить владельца нельзя.
+ * Владелец корзины. userId берётся только из сессии, guestId — только из cookie:
+ * клиент ничего не подменяет, поэтому определение надёжное.
  *
- * Мердж гостевой корзины в аккаунтную делаем здесь же, при первом обращении
- * после входа. Скрипт идемпотентен, поэтому повторные вызовы безопасны.
+ * Мердж гостевой корзины в аккаунтную делаем один раз, при первой обычной
+ * загрузке корзины. Чтение идемпотентно, потому повторные вызовы безопасны.
  *
- * Ошибку проверки сессии пробрасываем: тихий откат в гостя показал бы
- * вошедшему пустую корзину и писал бы изменения не туда.
+ * Ошибка чтения сессии игнорируется: риск отдать в гостя потенциально
+ * чужую корзину меньше, чем уронить корзину на весь сайт.
  */
 export const resolveCartOwner = async ({
   createGuest = false,
@@ -39,21 +39,24 @@ export const resolveCartOwner = async ({
 
   if (session) {
     const guestId = await readGuestId()
+    let mergedGuestId: string | null = null
 
     if (guestId) {
       await mergeGuestCart(guestId, session.user.id)
+      mergedGuestId = guestId
 
       if (clearMergedCookie) await clearGuestId()
     }
 
-    return { type: 'user', key: userCartKey(session.user.id) }
+    return { type: 'user', key: userCartKey(session.user.id), userId: session.user.id, guestId, mergedGuestId }
   }
 
   if (createGuest) {
-    return { type: 'guest', key: guestCartKey(await ensureGuestId()) }
+    const guestId = await ensureGuestId()
+    return { type: 'guest', key: guestCartKey(guestId), guestId, mergedGuestId: null }
   }
 
   const guestId = await readGuestId()
 
-  return { type: 'guest', key: guestId ? guestCartKey(guestId) : null }
+  return { type: 'guest', key: guestId ? guestCartKey(guestId) : null, guestId, mergedGuestId: null }
 }

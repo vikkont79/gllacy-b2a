@@ -1,21 +1,14 @@
-import { relations, sql } from 'drizzle-orm'
+﻿import { relations, sql } from 'drizzle-orm'
 import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
+import type {
+  OrderItemRow,
+  OrderRow,
+  OrderStatus,
+  PaymentProvider,
+  PaymentStatus,
+} from '@/entities/order/types'
 import { user } from './auth'
-
-export const ORDER_STATUS_VALUES = ['pending', 'paid', 'canceled'] as const
-export type OrderStatus = (typeof ORDER_STATUS_VALUES)[number]
-
-export const PAYMENT_PROVIDER_VALUES = ['yookassa'] as const
-export type PaymentProvider = (typeof PAYMENT_PROVIDER_VALUES)[number]
-
-export const PAYMENT_STATUS_VALUES = [
-  'pending',
-  'waiting_for_capture',
-  'succeeded',
-  'canceled',
-] as const
-export type PaymentStatus = (typeof PAYMENT_STATUS_VALUES)[number]
 
 export const orders = sqliteTable(
   'orders',
@@ -29,7 +22,7 @@ export const orders = sqliteTable(
     phone: text('phone').notNull(),
     address: text('address').notNull(),
     totalAmount: integer('total_amount').notNull(),
-    currency: text('currency').notNull().default('RUB'),
+    currency: text('currency').$type<'RUB'>().notNull().default('RUB'),
     paymentId: text('payment_id'),
     paymentProvider: text('payment_provider').$type<PaymentProvider>(),
     paymentStatus: text('payment_status').$type<PaymentStatus>(),
@@ -91,3 +84,14 @@ export const orderItemsRelations = relations(orderItems, ({ one }) => ({
     references: [orders.id],
   }),
 }))
+
+/*
+ * Row-типы живут в entities/order/types, чтобы домен не зависел от db.
+ * Проверка ниже не даёт типам разойтись со схемой.
+ */
+type AssertAssignable<T extends U, U> = T
+export type OrderRowMatchesSchema = AssertAssignable<typeof orders.$inferSelect, OrderRow>
+export type OrderItemRowMatchesSchema = AssertAssignable<
+  typeof orderItems.$inferSelect,
+  OrderItemRow
+>

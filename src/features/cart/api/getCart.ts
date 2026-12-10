@@ -9,6 +9,7 @@ import { redis } from '@/shared/lib/redis'
 import { calculateCartTotal } from '../lib'
 import type { CartItem, CartSnapshot } from '../types'
 import { resolveCartOwner } from './cartOwner'
+import type { CartOwner } from './cartOwner'
 
 export type GetCartResult =
   | { success: true; cart: CartSnapshot }
@@ -42,13 +43,13 @@ const toQuantities = (stored: Record<string, unknown> | null) => {
   return quantities
 }
 
-export const getCart = async (): Promise<GetCartResult> => {
+export const getCart = async (owner?: CartOwner): Promise<GetCartResult> => {
   try {
-    const owner = await resolveCartOwner()
+    const resolvedOwner = owner ?? (await resolveCartOwner())
 
-    if (!owner.key) return { success: true, cart: emptyCart() }
+    if (!resolvedOwner.key) return { success: true, cart: emptyCart() }
 
-    const key = owner.key
+    const key = resolvedOwner.key
     const quantities = toQuantities(
       await redis.hgetall<Record<string, unknown>>(key),
     )

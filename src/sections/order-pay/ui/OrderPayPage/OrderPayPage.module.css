@@ -1,0 +1,9 @@
+.page {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+}
+
+.text {
+  margin: 0;
+}

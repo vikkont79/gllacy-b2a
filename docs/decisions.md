@@ -348,3 +348,11 @@ roadmap это зафиксировано в «Техническом долге
 терять последние правки; `cancel()` без записи не использовать. `clearTimeout` + удаление из `localStorage`
 (`clear()`) выполняется только при успешном создании заказа или явной очистке. На `close/toggle` диалога
 черновик принудительно сохраняется (`flush()`), чтобы не терять ввод.
+
+### Checkout UI: композиция в `sections/cart`
+
+Checkout-диалогу нужны вычисленные данные из `CartView` (`availableItems`, `unavailableItems`, `total`) и коллбек
+после успешного заказа. Чтобы не импортировать `features/checkout` в `features/cart` и не дублировать расчёты,
+`CartView` принимает `checkoutModalId` и render-prop `renderCheckout(...)` и рендерит слот внутри себя. Конкретный
+`CheckoutDialog` подключает `sections/cart/ui/CartPage/CartPageClient.tsx`, который также владеет draft/storage.
+Зависимость получается `section -> cart + checkout`; `cart` не знает о checkout.

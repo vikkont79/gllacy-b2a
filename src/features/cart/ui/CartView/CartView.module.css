@@ -37,6 +37,11 @@
   font-weight: 700;
 }
 
+.checkoutButton {
+  inline-size: 100%;
+  margin-block-start: var(--space-md);
+}
+
 .empty {
   display: grid;
   gap: 16px;

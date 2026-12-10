@@ -1,0 +1,1 @@
+export { OrderPayPage } from './ui'

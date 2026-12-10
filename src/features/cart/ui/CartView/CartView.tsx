@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
@@ -12,18 +12,27 @@ import { clearCart } from '../../api/clearCart'
 import { removeFromCart } from '../../api/removeFromCart'
 import { setCartQuantity } from '../../api/setCartQuantity'
 import { calculateCartTotal, notifyCartChanged } from '../../lib'
-import type { CartSnapshot } from '../../types'
+import type { CartItem, CartSnapshot } from '../../types'
 import { CartLine } from '../CartLine/CartLine'
 import styles from './CartView.module.css'
 
+interface CheckoutRenderProps {
+  readonly availableItems: CartItem[]
+  readonly unavailableItems: CartItem[]
+  readonly total: number
+  readonly onOrderCreated: (cartCount: number) => void
+}
+
 interface CartViewProps {
   readonly cart: CartSnapshot
+  readonly checkoutModalId: string
+  readonly renderCheckout: (props: CheckoutRenderProps) => ReactNode
 }
 
 const CLEAR_CART_MODAL_ID = 'clear-cart-modal'
 const REMOVE_CART_ITEM_MODAL_ID = 'remove-cart-item-modal'
 
-const CartView = ({ cart }: CartViewProps) => {
+const CartView = ({ cart, checkoutModalId, renderCheckout }: CartViewProps) => {
   const router = useRouter()
   const [items, setItems] = useState(cart.items)
   const [serverItems, setServerItems] = useState(cart.items)
@@ -36,7 +45,10 @@ const CartView = ({ cart }: CartViewProps) => {
   }
 
   const total = calculateCartTotal(items)
+  const availableItems = items.filter((item) => item.isAvailable)
+  const unavailableItems = items.filter((item) => !item.isAvailable)
   const busy = pendingId !== null
+  const canCheckout = availableItems.length > 0 && !busy
 
   const runMutation = async (
     id: number | 'clear',
@@ -47,7 +59,7 @@ const CartView = ({ cart }: CartViewProps) => {
     try {
       return await action()
     } catch (error) {
-      console.error('Ошибка мутации корзины', error)
+      console.error('Ошибка обновления корзины', error)
       toast.error('Не удалось обновить корзину')
       return false
     } finally {
@@ -115,6 +127,12 @@ const CartView = ({ cart }: CartViewProps) => {
     })
   }
 
+  const handleOrderCreated = (cartCount: number) => {
+    setItems([])
+    setItemToRemove(null)
+    notifyCartChanged(cartCount)
+  }
+
   if (items.length === 0) {
     return (
       <section className={styles.empty}>
@@ -155,8 +173,23 @@ const CartView = ({ cart }: CartViewProps) => {
       <aside className={styles.summary} aria-live="polite">
         <p className={styles.totalLabel}>Итого</p>
         <p className={styles.totalValue}>{formatPrice(total)}</p>
-        <p className={styles.totalNote}>Недоступные товары в сумму не входят.</p>
+        <p className={styles.totalNote}>Недоступные товары не участвуют в сумме.</p>
+        <Button
+          className={styles.checkoutButton}
+          commandfor={checkoutModalId}
+          command="show-modal"
+          disabled={!canCheckout}
+        >
+          Оформить заказ
+        </Button>
       </aside>
+
+      {renderCheckout({
+        availableItems,
+        unavailableItems,
+        total: calculateCartTotal(availableItems),
+        onOrderCreated: handleOrderCreated,
+      })}
 
       <ConfirmModal
         id={CLEAR_CART_MODAL_ID}

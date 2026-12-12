@@ -356,3 +356,7 @@ Checkout-диалогу нужны вычисленные данные из `Car
 `CartView` принимает `checkoutModalId` и render-prop `renderCheckout(...)` и рендерит слот внутри себя. Конкретный
 `CheckoutDialog` подключает `sections/cart/ui/CartPage/CartPageClient.tsx`, который также владеет draft/storage.
 Зависимость получается `section -> cart + checkout`; `cart` не знает о checkout.
+
+### Владелец корзины в `features/cart` — осознанное FSD-исключение
+
+`readCartOwner`/`resolveCartOwner` живут в `src/features/cart/api/cartOwner.ts`, но импортируются напрямую и в checkout/payment (`createOrder`, v5 payment actions) по полному пути. Владелец (сессия + `cart_id` cookie, user/guest ключи Redis) — общий концепт cart/checkout/payment, а не деталь только корзины; вынос в `shared/entities` потянул бы merge/cookie/Redis-логику вниз без реальной пользы. Осознанное исключение границ feature.

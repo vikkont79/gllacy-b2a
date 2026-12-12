@@ -31,32 +31,48 @@ const getSession = async () => auth.api.getSession({ headers: await headers() })
  * Ошибка чтения сессии игнорируется: риск отдать в гостя потенциально
  * чужую корзину меньше, чем уронить корзину на весь сайт.
  */
+export const readCartOwner = async (): Promise<CartOwner> => {
+  const session = await getSession()
+  const guestId = await readGuestId()
+
+  if (session) {
+    return {
+      type: 'user',
+      key: userCartKey(session.user.id),
+      userId: session.user.id,
+      guestId,
+      mergedGuestId: null,
+    }
+  }
+
+  return {
+    type: 'guest',
+    key: guestId ? guestCartKey(guestId) : null,
+    guestId,
+    mergedGuestId: null,
+  }
+}
+
 export const resolveCartOwner = async ({
   createGuest = false,
   clearMergedCookie = false,
 }: ResolveCartOwnerOptions = {}): Promise<CartOwner> => {
-  const session = await getSession()
+  const owner = await readCartOwner()
 
-  if (session) {
-    const guestId = await readGuestId()
-    let mergedGuestId: string | null = null
+  if (owner.type === 'user') {
+    if (!owner.guestId) return owner
 
-    if (guestId) {
-      await mergeGuestCart(guestId, session.user.id)
-      mergedGuestId = guestId
+    await mergeGuestCart(owner.guestId, owner.userId)
 
-      if (clearMergedCookie) await clearGuestId()
-    }
+    if (clearMergedCookie) await clearGuestId()
 
-    return { type: 'user', key: userCartKey(session.user.id), userId: session.user.id, guestId, mergedGuestId }
+    return { ...owner, mergedGuestId: owner.guestId }
   }
 
   if (createGuest) {
-    const guestId = await ensureGuestId()
+    const guestId = owner.guestId ?? (await ensureGuestId())
     return { type: 'guest', key: guestCartKey(guestId), guestId, mergedGuestId: null }
   }
 
-  const guestId = await readGuestId()
-
-  return { type: 'guest', key: guestId ? guestCartKey(guestId) : null, guestId, mergedGuestId: null }
+  return owner
 }

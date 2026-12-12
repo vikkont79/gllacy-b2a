@@ -22,6 +22,14 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   VK_ID: z.string().optional(),
   VK_SECRET: z.string().optional(),
+  // YooKassa (test/prod). Нужны только для оплаты; без них платёжные actions вернут ошибку.
+  YOOKASSA_SHOP_ID: z.string().min(1).optional(),
+  YOOKASSA_SECRET_KEY: z.string().min(1).optional(),
+  // QStash: публикация/проверка подписи фоновых задач после оплаты.
+  QSTASH_TOKEN: z.string().min(1).optional(),
+  QSTASH_CURRENT_SIGNING_KEY: z.string().min(1).optional(),
+  QSTASH_NEXT_SIGNING_KEY: z.string().min(1).optional(),
+  QSTASH_URL: z.string().url('QSTASH_URL: ожидается https://…').optional(),
 })
 
 const parsed = envSchema.safeParse(process.env)

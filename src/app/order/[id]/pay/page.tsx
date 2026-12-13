@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { getOrderForPayment } from '@/features/order-payment/api/getOrderForPayment'
 import { OrderPayPage } from '@/sections/order-pay'
 
 const isUuid = (value: string): boolean =>
@@ -15,14 +16,19 @@ export const metadata: Metadata = {
 
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ returned?: string }>
 }) {
   const { id } = await params
+  const { returned } = await searchParams
 
   if (!isUuid(id)) {
     notFound()
   }
 
-  return <OrderPayPage />
+  const order = await getOrderForPayment(id)
+
+  return <OrderPayPage order={order} returned={returned === '1'} />
 }

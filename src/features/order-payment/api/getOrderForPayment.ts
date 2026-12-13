@@ -22,6 +22,8 @@ export const getOrderForPayment = async (orderId: string): Promise<OrderPaymentV
       status: true,
       paymentStatus: true,
       confirmationUrl: true,
+      totalAmount: true,
+      paymentId: true,
     },
   })
 
@@ -35,5 +37,7 @@ export const getOrderForPayment = async (orderId: string): Promise<OrderPaymentV
     paymentStatus: order.paymentStatus,
     canPay: order.status !== 'paid',
     confirmationUrl: order.confirmationUrl,
+    totalAmount: order.totalAmount,
+    hasPayment: order.paymentId !== null,
   }
 }

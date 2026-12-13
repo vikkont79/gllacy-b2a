@@ -16,4 +16,6 @@ export type OrderPaymentView = {
   paymentStatus: 'pending' | 'waiting_for_capture' | 'succeeded' | 'canceled' | null
   canPay: boolean
   confirmationUrl: string | null
+  totalAmount: number
+  hasPayment: boolean
 }

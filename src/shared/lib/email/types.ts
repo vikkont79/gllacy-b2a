@@ -1,9 +1,15 @@
+export type EmailAttachment = {
+  filename: string
+  content: Buffer
+  contentType?: string
+}
+
 export type EmailMessage = {
   to: string
   subject: string
-  /** Ссылка входа без экранирования: консольный отправитель печатает её как есть, чтобы её можно было скопировать. */
-  url: string
   html: string
+  url?: string
+  attachments?: EmailAttachment[]
 }
 
 export interface EmailSender {

@@ -30,6 +30,7 @@ const envSchema = z.object({
   QSTASH_CURRENT_SIGNING_KEY: z.string().min(1).optional(),
   QSTASH_NEXT_SIGNING_KEY: z.string().min(1).optional(),
   QSTASH_URL: z.string().url('QSTASH_URL: ожидается https://…').optional(),
+  ORDER_ADMIN_EMAIL: z.string().email('ORDER_ADMIN_EMAIL: ожидается email').optional(),
 })
 
 const parsed = envSchema.safeParse(process.env)

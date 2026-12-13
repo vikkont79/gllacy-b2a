@@ -1,10 +1,6 @@
 import { Resend } from 'resend'
 import type { EmailMessage, EmailSender } from './types'
 
-/**
- * Тестовый домен Resend: работает без верификации, но доставляет только
- * на адрес владельца аккаунта. Для прода нужно заменить на свой домен.
- */
 const FROM_ADDRESS = 'onboarding@resend.dev'
 
 const createResendSender = (apiKey: string): EmailSender => {
@@ -17,6 +13,11 @@ const createResendSender = (apiKey: string): EmailSender => {
         to: message.to,
         subject: message.subject,
         html: message.html,
+        attachments: message.attachments?.map((attachment) => ({
+          filename: attachment.filename,
+          content: attachment.content,
+          contentType: attachment.contentType,
+        })),
       })
 
       if (error) {

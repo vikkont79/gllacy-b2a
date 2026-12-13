@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function Page({
+export default async function OrderPay({
   params,
   searchParams,
 }: {

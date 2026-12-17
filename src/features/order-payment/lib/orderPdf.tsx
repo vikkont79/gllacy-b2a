@@ -1,16 +1,30 @@
-import { Document, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer'
+import { Document, Font, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer'
 
 import type { OrderItemRow, OrderRow } from '@/entities/order'
 
+Font.register({
+  family: 'Inter',
+  fonts: [
+    {
+      src: 'https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/cyrillic-400-normal.ttf',
+      fontWeight: 400,
+    },
+    {
+      src: 'https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/cyrillic-700-normal.ttf',
+      fontWeight: 700,
+    },
+  ],
+})
+
 const styles = StyleSheet.create({
-  page: { padding: 32, fontSize: 12, fontFamily: 'Helvetica' },
-  title: { fontSize: 18, marginBottom: 12 },
+  page: { padding: 32, fontSize: 12, fontFamily: 'Inter' },
+  title: { fontSize: 18, marginBottom: 12, fontWeight: 700 },
   row: { marginBottom: 4 },
   item: { marginBottom: 2 },
   muted: { marginTop: 16, color: '#666', fontSize: 10 },
 })
 
-const formatMoney = (kopecks: number): string => `${(kopecks / 100).toFixed(2)} RUB`
+const formatMoney = (kopecks: number): string => `${(kopecks / 100).toFixed(2)} руб.`
 
 const OrderPdfDocument = ({ order, items }: { order: OrderRow; items: OrderItemRow[] }) => (
   <Document>

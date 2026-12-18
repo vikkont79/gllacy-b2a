@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { eq } from 'drizzle-orm'
+import { revalidatePath } from 'next/cache'
 
 import { db } from '@db/client'
 import { orderItems, orders } from '@db/schema'
@@ -280,6 +281,8 @@ export const createOrder = async (
       availableItems.map((item) => item.productId),
       cartResult.cart.count,
     )
+
+    revalidatePath('/cart')
 
     return {
       success: true,

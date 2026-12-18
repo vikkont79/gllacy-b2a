@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 
 import { createPayment } from '@/features/order-payment/api/createPayment'
 import { syncPaymentStatus } from '@/features/order-payment/api/syncPaymentStatus'
@@ -19,15 +18,15 @@ interface OrderPaymentActionsProps {
 }
 
 const OrderPaymentActions = ({ order, returned }: OrderPaymentActionsProps) => {
-  const router = useRouter()
   const [orderStatus, setOrderStatus] = useState(order.orderStatus)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [processing, setProcessing] = useState(false)
+  const [syncTick, setSyncTick] = useState(0)
 
   useEffect(() => {
     if (orderStatus === 'paid' || orderStatus === 'canceled') return
-    if (!returned && !order.hasPayment) return
+    if (!returned && !order.hasPayment && syncTick === 0) return
 
     let cancelled = false
     let attempts = 0
@@ -41,15 +40,11 @@ const OrderPaymentActions = ({ order, returned }: OrderPaymentActionsProps) => {
       if (cancelled) return
 
       if (!result.success) {
-        if (result.code === 'NOT_FOUND') {
-          router.replace('/404')
-          return
-        }
-
         setError(result.error)
         return
       }
 
+      setError(null)
       setOrderStatus(result.orderStatus)
 
       if (result.orderStatus === 'paid' || result.orderStatus === 'canceled') {
@@ -73,7 +68,7 @@ const OrderPaymentActions = ({ order, returned }: OrderPaymentActionsProps) => {
         window.clearTimeout(timer)
       }
     }
-  }, [order.hasPayment, order.id, orderStatus, returned, router])
+  }, [order.hasPayment, order.id, orderStatus, returned, syncTick])
 
   const handlePay = async () => {
     if (pending || processing) return
@@ -86,11 +81,6 @@ const OrderPaymentActions = ({ order, returned }: OrderPaymentActionsProps) => {
     setPending(false)
 
     if (!result.success) {
-      if (result.code === 'NOT_FOUND') {
-        router.replace('/404')
-        return
-      }
-
       setError(result.error)
       return
     }
@@ -107,6 +97,12 @@ const OrderPaymentActions = ({ order, returned }: OrderPaymentActionsProps) => {
     }
   }
 
+  const handleRetry = () => {
+    setError(null)
+    setProcessing(false)
+    setSyncTick((value) => value + 1)
+  }
+
   if (orderStatus === 'paid') {
     return <p className={styles.status}>Заказ оплачен.</p>
   }
@@ -119,6 +115,11 @@ const OrderPaymentActions = ({ order, returned }: OrderPaymentActionsProps) => {
         </p>
       ) : null}
       {processing ? <p className={styles.status}>Платёж обрабатывается. Статус обновится автоматически.</p> : null}
+      {error ? (
+        <Button type="button" variant="secondary" onClick={handleRetry} disabled={pending}>
+          Проверить ещё раз
+        </Button>
+      ) : null}
       <Button type="button" onClick={handlePay} disabled={pending || processing}>
         {pending ? 'Переходим к оплате…' : orderStatus === 'canceled' ? 'Оплатить снова' : 'Оплатить'}
       </Button>

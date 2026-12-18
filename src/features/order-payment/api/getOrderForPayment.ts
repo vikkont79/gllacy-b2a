@@ -28,6 +28,13 @@ export const getOrderForPayment = async (orderId: string): Promise<OrderPaymentV
   })
 
   if (!order || !canAccessOrder(order, owner)) {
+    console.warn('order payment access denied', {
+      orderFound: Boolean(order),
+      hasOrderUserId: Boolean(order?.userId),
+      hasGuestCartId: Boolean(order?.guestCartId),
+      ownerType: owner.type,
+      hasOwnerGuestId: Boolean(owner.guestId),
+    })
     notFound()
   }
 

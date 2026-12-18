@@ -23,6 +23,13 @@ export const createPayment = async (orderId: string): Promise<PaymentActionResul
     })
 
     if (!order || !canAccessOrder(order, owner)) {
+      console.warn('order payment create access denied', {
+        orderFound: Boolean(order),
+        hasOrderUserId: Boolean(order?.userId),
+        hasGuestCartId: Boolean(order?.guestCartId),
+        ownerType: owner.type,
+        hasOwnerGuestId: Boolean(owner.guestId),
+      })
       return { success: false, code: 'NOT_FOUND', error: 'Заказ не найден' }
     }
 

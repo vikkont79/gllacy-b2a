@@ -27,6 +27,10 @@ export type OrderRow = {
   paymentProvider: PaymentProvider | null
   paymentStatus: PaymentStatus | null
   paidAt: Date | null
+  confirmationUrl: string | null
+  pdfGeneratedAt: Date | null
+  adminEmailSentAt: Date | null
+  customerEmailSentAt: Date | null
   createdAt: Date
   updatedAt: Date
 }
@@ -46,3 +50,9 @@ export type OrderItemSnapshot = Pick<
   OrderItemRow,
   'productId' | 'slug' | 'name' | 'price' | 'quantity' | 'lineTotal'
 >
+
+export type OrderFileRow = {
+  orderId: string
+  pdfBlob: Buffer
+  createdAt: Date
+}

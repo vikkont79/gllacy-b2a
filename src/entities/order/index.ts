@@ -1,4 +1,5 @@
 ﻿export type {
+  OrderFileRow,
   OrderItemRow,
   OrderItemSnapshot,
   OrderRow,

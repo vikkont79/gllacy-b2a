@@ -1,6 +1,6 @@
 export const SITE_NAME = 'Глейси'
 
-export const SITE_URL = 'https://glaicy.vercel.app'
+export const SITE_URL = 'https://glaicy.layero.app'
 
 export const CONTACT_PHONE = {
   raw: '+79006470352',

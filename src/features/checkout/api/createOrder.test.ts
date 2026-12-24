@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   hlen: vi.fn(),
   del: vi.fn(),
   randomUUID: vi.fn(),
+  revalidatePath: vi.fn(),
 }))
 
 vi.mock('@/features/cart/api/getCart', () => ({
@@ -44,6 +45,10 @@ vi.mock('@db/client', () => ({
 
 vi.mock('node:crypto', () => ({
   randomUUID: mocks.randomUUID,
+}))
+
+vi.mock('next/cache', () => ({
+  revalidatePath: mocks.revalidatePath,
 }))
 
 import { createOrder } from './createOrder'
@@ -258,6 +263,7 @@ describe('createOrder', () => {
     ])
     expect(mocks.hdel).toHaveBeenCalledWith('gllacy:cart:guest:g1', '10')
     expect(mocks.hlen).toHaveBeenCalledWith('gllacy:cart:guest:g1')
+    expect(mocks.revalidatePath).toHaveBeenCalledWith('/cart')
     expect(result).toEqual({ success: true, orderId: 'order-1', cartCount: 1 })
   })
 

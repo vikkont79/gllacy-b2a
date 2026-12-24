@@ -17,7 +17,7 @@ describe('consoleSender', () => {
 
   it('печатает ссылку для копирования без экранирования', async () => {
     const { output } = captureConsole()
-    const url = 'https://glaicy.vercel.app/verify?token=abc&callbackURL=%2F&errorCallbackURL=%2F'
+    const url = 'https://glaicy.layero.app/verify?token=abc&callbackURL=%2F&errorCallbackURL=%2F'
 
     await consoleSender.send({
       to: 'user@example.com',
@@ -36,7 +36,7 @@ describe('consoleSender', () => {
     await consoleSender.send({
       to: 'user@example.com',
       subject: 'Вход на сайт',
-      url: 'https://glaicy.vercel.app/verify?token=abc',
+      url: 'https://glaicy.layero.app/verify?token=abc',
       html: '',
     })
 
@@ -50,7 +50,7 @@ describe('consoleSender', () => {
     await consoleSender.send({
       to: 'user@example.com',
       subject: 'Вход на сайт',
-      url: 'https://glaicy.vercel.app/verify?token=abc',
+      url: 'https://glaicy.layero.app/verify?token=abc',
       html: '<p>Тело письма</p>',
     })
 

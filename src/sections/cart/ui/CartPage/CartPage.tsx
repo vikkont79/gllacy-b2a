@@ -1,4 +1,5 @@
 import { headers } from 'next/headers'
+import { connection } from 'next/server'
 
 import { getCart } from '@/features/cart/api/getCart'
 import { auth } from '@/shared/lib/auth'
@@ -8,6 +9,8 @@ import { CartPageClient } from './CartPageClient'
 import styles from './CartPage.module.css'
 
 const CartPage = async () => {
+  await connection()
+
   const [result, session] = await Promise.all([
     getCart(),
     auth.api.getSession({ headers: await headers() }),

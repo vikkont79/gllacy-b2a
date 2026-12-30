@@ -12,11 +12,13 @@ type ButtonProps = BaseButtonProps & (
     type?: 'button' | 'submit' | 'reset'
     onClick?: () => void
     href?: never
+    prefetch?: never
   }
   | {
     href: string
     type?: never
     onClick?: never
+    prefetch?: boolean
   }
 )
 
@@ -28,12 +30,14 @@ const Button = ({
   type = 'button',
   onClick,
   href,
+  prefetch,
   ...props
 }: ButtonProps) => {
   return href ? (
     <NextLink
       className={`${styles.button} ${styles[variant]} ${styles[size]} ${className || ''}`.trim()}
       href={href}
+      prefetch={prefetch}
       {...props}
     >
       {children}

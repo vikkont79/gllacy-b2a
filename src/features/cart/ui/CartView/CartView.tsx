@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
-import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
 import { formatPrice } from '@/shared/lib/formatPrice'
@@ -33,7 +32,6 @@ const CLEAR_CART_MODAL_ID = 'clear-cart-modal'
 const REMOVE_CART_ITEM_MODAL_ID = 'remove-cart-item-modal'
 
 const CartView = ({ cart, checkoutModalId, renderCheckout }: CartViewProps) => {
-  const router = useRouter()
   const [items, setItems] = useState(cart.items)
   const [serverItems, setServerItems] = useState(cart.items)
   const [pendingId, setPendingId] = useState<number | 'clear' | null>(null)
@@ -84,7 +82,6 @@ const CartView = ({ cart, checkoutModalId, renderCheckout }: CartViewProps) => {
         ),
       )
       notifyCartChanged(result.count)
-      router.refresh()
       return true
     })
 
@@ -105,7 +102,6 @@ const CartView = ({ cart, checkoutModalId, renderCheckout }: CartViewProps) => {
       )
       closeModal(REMOVE_CART_ITEM_MODAL_ID)
       notifyCartChanged(result.count)
-      router.refresh()
       return true
     })
   }
@@ -122,7 +118,6 @@ const CartView = ({ cart, checkoutModalId, renderCheckout }: CartViewProps) => {
       setItems([])
       setItemToRemove(null)
       notifyCartChanged(0)
-      router.refresh()
       return true
     })
   }

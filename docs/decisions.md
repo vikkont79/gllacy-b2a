@@ -327,6 +327,16 @@ Cookie `cart_id` стирается только из Server Action (`syncCart`,
 Корзина аккаунта — тот же Redis-механизм, а не таблица. Это осознанно: корзина
 временная, а история заказов (вертикаль 7) будет отдельными таблицами.
 
+### Корзина грузится через Server Action, а не в GET-рендере
+
+Layero кеширует GET-ответы по URL, игнорируя Cookie и `Cache-Control: no-store`
+от origin: HTML/RSC `/cart` может прийти из общей записи кеша с чужой корзиной.
+Платформенного способа отключить кеш нет, поэтому персональные данные в
+GET-рендер не попадают: `CartPage` — клиентский компонент, данные корзины и email
+сессии приходят через Server Action `loadCartPageData` (POST).
+`router.refresh()` из мутаций корзины убран — он запрашивал RSC `/cart` из того же
+кеша.
+
 ---
 
 ## Интерфейс
@@ -357,7 +367,7 @@ roadmap это зафиксировано в «Техническом долге
 Checkout-диалогу нужны вычисленные данные из `CartView` (`availableItems`, `unavailableItems`, `total`) и коллбек
 после успешного заказа. Чтобы не импортировать `features/checkout` в `features/cart` и не дублировать расчёты,
 `CartView` принимает `checkoutModalId` и render-prop `renderCheckout(...)` и рендерит слот внутри себя. Конкретный
-`CheckoutDialog` подключает `sections/cart/ui/CartPage/CartPageClient.tsx`, который также владеет draft/storage.
+`CheckoutDialog` подключает клиентский `sections/cart/ui/CartPage/CartPage.tsx`, который также владеет draft/storage.
 Зависимость получается `section -> cart + checkout`; `cart` не знает о checkout.
 
 ### Владелец корзины в `features/cart` — осознанное FSD-исключение

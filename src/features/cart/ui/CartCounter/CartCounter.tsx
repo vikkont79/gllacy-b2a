@@ -85,6 +85,7 @@ const CartCounter = ({ className = '' }: CartCounterProps) => {
       className={`${styles.counter} ${className}`.trim()}
       variant="transparent"
       href="/cart"
+      prefetch={false}
     >
       <Icon name="cart" size={16} className={styles.icon} />
       <span className={styles.label}>Корзина</span>
